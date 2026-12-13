@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.pytest_tmp/
+.pytest_tmp/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local settings
+.env
+
+# Runtime data (re-create with: python scripts/run_demo_campaign.py)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+results/backups/
+results/validation/tmp*
+
+# Generated outputs (re-create with: python scripts/generate_demo_data.py
+# and python scripts/run_demo_campaign.py)
+datasets/**
+!datasets/**/
+!datasets/**/.gitkeep
+results/**
+!results/**/
+!results/**/.gitkeep
+data/**
+!data/.gitkeep

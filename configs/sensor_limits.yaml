@@ -1,0 +1,75 @@
+# Health-telemetry sensor definitions and limits.
+# State logic per sample:  outside [critical_min, critical_max] -> CRITICAL
+#                          outside [warning_min,  warning_max ] -> WARNING
+#                          inside  [normal_min,   normal_max  ] -> expected operating band (informational)
+# Nesting required: critical_min < warning_min <= normal_min < normal_max <= warning_max < critical_max.
+# All limits are EDUCATIONAL ASSUMPTIONS for the SatQual reference design.
+# Acceleration is stored in m/s^2 (SI); the UI also shows g (1 g = 9.80665 m/s^2).
+
+source_label: "Educational assumption (SatQual reference design)"
+sampling_interval_s: 1.0
+
+sensors:
+  obc_temp:        {name: OBC temperature,       unit: degC, subsystem: CDH,     noise_sigma: 0.15,
+                    normal_min: 0.0,  normal_max: 45.0, warning_min: -10.0, warning_max: 55.0, critical_min: -20.0, critical_max: 70.0}
+  battery_temp:    {name: Battery temperature,   unit: degC, subsystem: EPS,     noise_sigma: 0.10,
+                    normal_min: 5.0,  normal_max: 35.0, warning_min: 0.0,   warning_max: 45.0, critical_min: -5.0,  critical_max: 55.0}
+  payload_temp:    {name: Payload temperature,   unit: degC, subsystem: PAYLOAD, noise_sigma: 0.15,
+                    normal_min: -5.0, normal_max: 40.0, warning_min: -15.0, warning_max: 50.0, critical_min: -25.0, critical_max: 60.0}
+  battery_voltage: {name: Battery voltage,       unit: V,    subsystem: EPS,     noise_sigma: 0.008,
+                    normal_min: 7.0,  normal_max: 8.40, warning_min: 6.8,   warning_max: 8.45, critical_min: 6.4,   critical_max: 8.60}
+  battery_current: {name: Battery current (+ = discharge), unit: A, subsystem: EPS, noise_sigma: 0.010,
+                    normal_min: -1.5, normal_max: 1.5,  warning_min: -2.0,  warning_max: 2.0,  critical_min: -3.0,  critical_max: 3.0}
+  battery_soc:     {name: Battery state of charge, unit: "%", subsystem: EPS,   noise_sigma: 0.0,
+                    normal_min: 40.0, normal_max: 100.0, warning_min: 25.0, warning_max: 100.5, critical_min: 15.0, critical_max: 101.0}
+  solar_voltage:   {name: Solar array voltage,   unit: V,    subsystem: EPS,     noise_sigma: 0.02,
+                    normal_min: 0.0,  normal_max: 10.0, warning_min: -0.5,  warning_max: 11.0, critical_min: -1.0,  critical_max: 12.0}
+  solar_current:   {name: Solar array current,   unit: A,    subsystem: EPS,     noise_sigma: 0.008,
+                    normal_min: 0.0,  normal_max: 1.2,  warning_min: -0.1,  warning_max: 1.5,  critical_min: -0.3,  critical_max: 2.0}
+  accel_x:         {name: Acceleration X,        unit: m/s^2, subsystem: SENSORS, noise_sigma: 0.04,
+                    normal_min: -0.5, normal_max: 0.5,  warning_min: -2.0,  warning_max: 2.0,  critical_min: -5.0,  critical_max: 5.0}
+  accel_y:         {name: Acceleration Y,        unit: m/s^2, subsystem: SENSORS, noise_sigma: 0.04,
+                    normal_min: -0.5, normal_max: 0.5,  warning_min: -2.0,  warning_max: 2.0,  critical_min: -5.0,  critical_max: 5.0}
+  # Ground test: the accelerometer at rest with +Z up reads +1 g (specific force).
+  # In orbit (free fall) the specific force is ~0 g; drag/attitude terms are far below sensor noise.
+  accel_z:
+    name: Acceleration Z
+    unit: m/s^2
+    subsystem: SENSORS
+    noise_sigma: 0.04
+    normal_min: 9.3
+    normal_max: 10.3
+    warning_min: 7.8
+    warning_max: 11.8
+    critical_min: 4.8
+    critical_max: 14.8
+    scenario_overrides:
+      orbit: {normal_min: -0.5, normal_max: 0.5, warning_min: -2.0, warning_max: 2.0, critical_min: -5.0, critical_max: 5.0}
+
+missing_data:
+  max_interpolation_gap_samples: 5     # longer gaps stay missing (NaN) and are flagged
+  unknown_if_missing_fraction_ge: 0.30 # a sample with >= 30 % of channels missing is UNKNOWN
+  essential_sensors: [battery_voltage, battery_temp, obc_temp]  # missing -> sample cannot be NORMAL
+
+preprocessing:
+  moving_average_window: 5
+  median_window: 5
+  rolling_window: 60
+
+anomaly:
+  persistence_samples: 3          # consecutive excursions needed to raise a threshold event
+  hysteresis_fraction: 0.02       # fraction of (warning band width) to re-enter before clearing
+  stuck_window_samples: 20        # identical consecutive readings on a noisy sensor -> stuck flag
+  statistical:
+    window: 40                    # preceding samples only (short: targets abrupt changes)
+    min_history: 20
+    z_threshold: 6.0              # robust z = |x - median| / (1.4826 * MAD)
+  isolation_forest:
+    n_estimators: 200
+    max_samples: 256
+    reference_samples: 12000      # healthy reference run, split 70 % train / 30 % validation
+    train_fraction: 0.7
+    validation_quantile: 0.995    # score threshold = 0.5 % false-alarm rate on held-out normal data
+    seed: 1234
+  event_merge_gap_samples: 5
+  event_detection_tolerance_samples: 30   # per-event: a detection within [start, end + tol] counts

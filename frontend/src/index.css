@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* A few reusable classes keep the pages short and consistent. */
+@layer components {
+  .card { @apply rounded-lg border border-slate-700/60 bg-navy-900 p-4; }
+  .card-title { @apply mb-3 text-sm font-semibold uppercase tracking-wide text-cyan-300; }
+  .btn { @apply inline-flex items-center gap-2 rounded-md bg-cyan-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-secondary { @apply inline-flex items-center gap-2 rounded-md border border-slate-600 px-3 py-1.5 text-sm text-slate-200 hover:bg-navy-700; }
+  .input { @apply w-full rounded-md border border-slate-600 bg-navy-950 px-2 py-1 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none; }
+  .label { @apply mb-1 block text-xs text-slate-400; }
+  .table { @apply w-full text-left text-xs; }
+  .table th { @apply border-b border-slate-700 px-2 py-1.5 font-semibold text-slate-300; }
+  .table td { @apply border-b border-slate-800 px-2 py-1 text-slate-200; }
+  .mono { @apply font-mono; }
+}
+body { @apply text-slate-200; }

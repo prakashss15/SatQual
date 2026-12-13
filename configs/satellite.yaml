@@ -1,0 +1,82 @@
+# SatQual reference satellite configuration.
+# All quantities are SI (m, kg, Pa, s). The frontend converts to mm / MPa / g for display.
+# Coordinate frame: origin at the centre of the bottom face of the structure.
+#   X, Y = lateral axes (±width/2, ±depth/2);  Z = longitudinal (launch) axis, 0 .. height.
+# This is an EDUCATIONAL APPROXIMATION of a 3U CubeSat; it is not verified dispenser-compliant hardware.
+
+satellite:
+  id: SAT-001
+  name: SatQual-3U
+  type: 3U CubeSat (educational reference design)
+  target_mass_kg: 4.0            # design target; the calculated mass is compared against it, never forced to it
+
+geometry:
+  width_m: 0.100                 # X envelope
+  depth_m: 0.100                 # Y envelope
+  height_m: 0.300                # Z envelope
+  rail:
+    section: solid_square        # simplified: real rails are machined / anodised profiles
+    side_m: 0.0085
+  end_plate_thickness_m: 0.0020  # top and bottom plates (full envelope minus rail corner cut-outs)
+  internal_plates:               # electronics mounting plates sized to fit between the rails
+    thickness_m: 0.0016
+    z_positions_m: [0.075, 0.150]
+
+material:
+  name: Aluminium 6061-T6
+  density_kg_m3: 2700
+  youngs_modulus_pa: 69.0e+9
+  poissons_ratio: 0.33
+  yield_strength_pa: 276.0e+6     # illustrative typical value; verify against a material datasheet for design use
+  source: "Typical handbook values for Al 6061-T6 (educational assumption)"
+
+mounting:
+  condition: fixed_base          # bottom face rigidly clamped to the shaker / dispenser interface
+  note: "Simplified clamped boundary; real rail-guided dispensers constrain the rails, not a clamped base."
+
+damping:
+  modal_damping_ratio: 0.03      # assumed uniform modal damping (Q = 16.7)
+
+# Non-structural components. Mass is a configured budget value (assumption); size and centre position define
+# the box used for volume, inertia, fit checks and 3D visualisation.
+components:
+  - {id: battery,  name: Battery module (2S2P Li-ion), subsystem: EPS,     mass_kg: 0.600, center_m: [0.0, 0.0, 0.0250], size_m: [0.080, 0.080, 0.040], color: "#f59e0b"}
+  - {id: eps,      name: Electrical power subsystem,   subsystem: EPS,     mass_kg: 0.150, center_m: [0.0, 0.0, 0.0600], size_m: [0.082, 0.082, 0.015], color: "#eab308"}
+  - {id: obc,      name: On-board computer,            subsystem: CDH,     mass_kg: 0.100, center_m: [0.0, 0.0, 0.0900], size_m: [0.082, 0.082, 0.012], color: "#22c55e"}
+  - {id: comms,    name: Communication module (UHF),   subsystem: COMMS,   mass_kg: 0.120, center_m: [0.0, 0.0, 0.1150], size_m: [0.082, 0.082, 0.020], color: "#06b6d4"}
+  - {id: payload,  name: Payload (imager),             subsystem: PAYLOAD, mass_kg: 1.300, center_m: [0.0, 0.0, 0.2220], size_m: [0.080, 0.080, 0.130], color: "#a855f7"}
+  - {id: solar_xp, name: Solar panel +X,               subsystem: EPS,     mass_kg: 0.120, center_m: [0.0492, 0.0, 0.150], size_m: [0.0016, 0.083, 0.290], color: "#1d4ed8"}
+  - {id: solar_xn, name: Solar panel -X,               subsystem: EPS,     mass_kg: 0.120, center_m: [-0.0492, 0.0, 0.150], size_m: [0.0016, 0.083, 0.290], color: "#1d4ed8"}
+  - {id: solar_yp, name: Solar panel +Y,               subsystem: EPS,     mass_kg: 0.120, center_m: [0.0, 0.0492, 0.150], size_m: [0.083, 0.0016, 0.290], color: "#1d4ed8"}
+  - {id: solar_yn, name: Solar panel -Y,               subsystem: EPS,     mass_kg: 0.120, center_m: [0.0, -0.0492, 0.150], size_m: [0.083, 0.0016, 0.290], color: "#1d4ed8"}
+  - {id: accel,    name: Three-axis accelerometer,     subsystem: SENSORS, mass_kg: 0.010, center_m: [0.0, 0.030, 0.2945], size_m: [0.020, 0.020, 0.005], color: "#ef4444"}
+  - {id: ts_batt,  name: Temperature sensor (battery), subsystem: SENSORS, mass_kg: 0.002, center_m: [0.0, 0.0, 0.0475], size_m: [0.005, 0.005, 0.005], color: "#f87171"}
+  - {id: ts_obc,   name: Temperature sensor (OBC),     subsystem: SENSORS, mass_kg: 0.002, center_m: [0.020, 0.0, 0.0985], size_m: [0.005, 0.005, 0.005], color: "#f87171"}
+  - {id: ts_pay,   name: Temperature sensor (payload), subsystem: SENSORS, mass_kg: 0.002, center_m: [0.0, 0.0, 0.1545], size_m: [0.005, 0.005, 0.004], color: "#f87171"}
+  - {id: harness,  name: Harness and fasteners allowance, subsystem: STRUCTURE, mass_kg: 0.150, center_m: [0.0, 0.0, 0.150], size_m: [0.080, 0.080, 0.280], color: "#64748b", overlap_check: false,
+     note: "Distributed allowance lumped at mid-height; excluded from overlap checks"}
+
+# Sensor locations used by the telemetry model and the 3D view (each refers to a component above).
+sensor_locations:
+  obc_temp: ts_obc
+  battery_temp: ts_batt
+  payload_temp: ts_pay
+  battery_voltage: battery
+  battery_current: battery
+  battery_soc: battery
+  solar_voltage: solar_xp
+  solar_current: solar_xp
+  accel_x: accel
+  accel_y: accel
+  accel_z: accel
+
+# Equivalent quasi-static design loads (educational assumption, NOT launch-provider values).
+static_loads:
+  lateral_g: 10.0
+  axial_g: 10.0
+  source: "Educational assumption"
+
+# Reduced-order beam model discretisation.
+modal_model:
+  n_elements: 30
+  n_modes_reported: 6

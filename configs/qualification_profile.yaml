@@ -1,0 +1,54 @@
+# SatQual educational qualification profile.
+# IMPORTANT: every level and limit below is an EDUCATIONAL ASSUMPTION chosen for a student project.
+# None of them is an official NASA, CubeSat Design Specification or launch-provider requirement.
+
+profile_name: SatQual educational qualification profile v1
+source_label: "Educational assumption"
+
+free_vibration:
+  initial_displacement_m: 1.0e-4
+  initial_velocity_m_s: 0.0
+  duration_s: 0.25
+  fs_hz: 10000
+
+sine_sweep:
+  axis: X
+  f_start_hz: 20.0
+  f_end_hz: 2000.0
+  amplitude_g: 0.5               # base acceleration amplitude (0-peak)
+  sweep_type: log                # log | linear
+  n_frequency_points: 2000       # steady-state frequency-response evaluation
+  time_domain_duration_s: 4.0    # fast illustrative time-domain sweep (real tests sweep far slower)
+  fs_hz: 10000
+  source: "Educational assumption"
+
+random_vibration:
+  axis: X
+  fs_hz: 10000
+  duration_s: 4.0
+  seed: 7
+  interpolation: loglog          # loglog (constant dB/octave slopes) | linear
+  psd_breakpoints_hz_g2:         # one-sided acceleration PSD [Hz, g^2/Hz]
+    - [20.0, 0.010]
+    - [50.0, 0.040]
+    - [800.0, 0.040]
+    - [2000.0, 0.010]
+  source: "Educational assumption (plateau-with-roll-off shape, illustrative levels)"
+
+response_location: payload       # component id whose height defines the response node (and the accelerometer)
+
+degradation:                     # applied only when a campaign requests the degraded scenario
+  stiffness_factor: 0.80         # hypothetical 20 % bending/axial stiffness reduction (e.g. joint loosening)
+  damping_ratio: 0.04
+  note: "Explicit hypothetical model change. Linear vibration simulation does NOT predict damage by itself."
+
+criteria:
+  - {id: QC-01, description: First natural frequency, metric: first_natural_frequency_hz, operator: ">=", limit: 100.0, unit: Hz, required: true, source: "Educational assumption"}
+  - {id: QC-02, description: Maximum relative displacement (sine + random), metric: max_relative_displacement_mm, operator: "<=", limit: 0.50, unit: mm, required: true, source: "Educational assumption"}
+  - {id: QC-03, description: Maximum absolute acceleration at response node, metric: max_absolute_acceleration_g, operator: "<=", limit: 80.0, unit: g, required: true, source: "Educational assumption"}
+  - {id: QC-04, description: Maximum equivalent-static rail stress, metric: max_stress_mpa, operator: "<=", limit: 150.0, unit: MPa, required: true, source: "Educational assumption"}
+  - {id: QC-05, description: Minimum factor of safety on yield, metric: min_factor_of_safety, operator: ">=", limit: 1.25, unit: "-", required: true, source: "Educational assumption"}
+  - {id: QC-06, description: Maximum absolute natural-frequency shift (pre vs post), metric: max_abs_frequency_shift_pct, operator: "<=", limit: 5.0, unit: "%", required: true, source: "Educational assumption"}
+  - {id: QC-07, description: Initial functional telemetry status, metric: initial_functional_status, operator: in, limit: [NORMAL], unit: state, required: true, source: "Educational assumption"}
+  - {id: QC-08, description: Final functional telemetry status, metric: final_functional_status, operator: in, limit: [NORMAL], unit: state, required: true, source: "Educational assumption"}
+  - {id: QC-09, description: Required simulation evidence available, metric: evidence_complete, operator: "==", limit: true, unit: bool, required: true, source: "Project rule"}
